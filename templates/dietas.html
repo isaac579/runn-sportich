@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Mis Dietas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar lateral -->
+    <nav class="col-md-2 d-none d-md-block bg-light sidebar py-4 shadow-sm">
+      <div class="position-sticky">
+        <ul class="nav flex-column">
+          <li class="nav-item mb-2">
+            <a class="nav-link" href="{{ url_for('index') }}">
+              <i class="bi bi-list-task me-2"></i> Rutinas
+            </a>
+          </li>
+          <li class="nav-item mb-2">
+            <a class="nav-link active" aria-current="page" href="#">
+              <i class="bi bi-egg-fried me-2"></i> Dietas
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <main class="col-md-10 ms-sm-auto col-lg-10 px-md-4">
+      <!-- Filtros y botón agregar -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4 gap-3 mt-3">
+        <div class="d-flex gap-2 flex-wrap">
+          <select id="filtro-tipo" class="form-select form-select-sm" aria-label="Filtrar por tipo de dieta">
+            <option value="">Todos los tipos</option>
+            <option>Proteica</option>
+            <option>Bajas calorías</option>
+            <option>Vegetariana</option>
+          </select>
+          <input id="busqueda-dieta" type="text" class="form-control form-control-sm" placeholder="Buscar dieta">
+        </div>
+        <button type="button" class="btn btn-primary shadow" data-bs-toggle="modal" data-bs-target="#modalAgregarDieta">
+          <i class="bi bi-plus-lg me-1"></i> Nueva dieta
+        </button>
+      </div>
+
+      <!-- Tarjetas de dietas -->
+      <div class="row g-3" id="dietasContainer">
+        {% if dietas and dietas|length > 0 %}
+          {% for dieta in dietas %}
+            {% if dieta.id %}
+            <div class="col-md-6 col-lg-4 dieta-card">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold mb-0">{{ dieta.nombre or 'Sin nombre' }}</h6>
+                    <span class="badge 
+                      {% if dieta.tipo == 'Proteica' %}bg-success
+                      {% elif dieta.tipo == 'Bajas calorías' %}bg-warning text-dark
+                      {% else %}bg-info text-dark{% endif %}">
+                      {{ dieta.tipo or 'Sin tipo' }}
+                    </span>
+                  </div>
+                  <p class="mb-2 small text-muted">{{ dieta.descripcion or 'Sin descripción' }}</p>
+                  <div class="mt-auto d-flex gap-2">
+                    <button class="btn btn-success btn-sm flex-grow-1" 
+                            data-bs-toggle="modal" data-bs-target="#modalEditarDieta"
+                            data-id="{{ dieta.id }}"
+                            data-nombre="{{ dieta.nombre }}"
+                            data-tipo="{{ dieta.tipo }}"
+                            data-descripcion="{{ dieta.descripcion }}">
+                      <i class="bi bi-pencil-square me-1"></i> Editar
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm flex-grow-1 confirm-delete-dieta" 
+                            data-url="{{ url_for('eliminar_dieta', id=dieta.id) }}">
+                      <i class="bi bi-trash me-1"></i> Eliminar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <div class="col-12 text-center text-muted py-4">
+            <i class="bi bi-info-circle me-1"></i> No hay dietas registradas.
+          </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal agregar dieta -->
+<div class="modal fade" id="modalAgregarDieta" tabindex="-1" aria-labelledby="modalAgregarDietaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+      <form method="POST" action="{{ url_for('agregar_dieta') }}">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="modalAgregarDietaLabel"><i class="bi bi-journal-plus me-1"></i> Nueva dieta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="nombre-dieta" class="form-label">Nombre de la dieta</label>
+            <input type="text" class="form-control" name="nombre" id="nombre-dieta" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="tipo-dieta" class="form-label">Tipo de dieta</label>
+            <select class="form-select" name="tipo" id="tipo-dieta" required>
+              <option>Proteica</option>
+              <option>Bajas calorías</option>
+              <option>Vegetariana</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="descripcion-dieta" class="form-label">Descripción</label>
+            <textarea class="form-control" name="descripcion" id="descripcion-dieta" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal editar dieta -->
+<div class="modal fade" id="modalEditarDieta" tabindex="-1" aria-labelledby="modalEditarDietaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+      <form id="formEditarDieta" method="POST">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="modalEditarDietaLabel"><i class="bi bi-pencil-square me-1"></i> Editar dieta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="editar-nombre-dieta" class="form-label">Nombre de la dieta</label>
+            <input type="text" class="form-control" name="nombre" id="editar-nombre-dieta" required>
+          </div>
+          <div class="mb-3">
+            <label for="editar-tipo-dieta" class="form-label">Tipo de dieta</label>
+            <select class="form-select" name="tipo" id="editar-tipo-dieta" required>
+              <option>Proteica</option>
+              <option>Bajas calorías</option>
+              <option>Vegetariana</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="editar-descripcion-dieta" class="form-label">Descripción</label>
+            <textarea class="form-control" name="descripcion" id="editar-descripcion-dieta" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Filtro y búsqueda de dietas
+  const filtroTipo = document.getElementById('filtro-tipo');
+  const busquedaDieta = document.getElementById('busqueda-dieta');
+
+  function aplicarFiltroDieta() {
+    const tipoVal = filtroTipo.value.toLowerCase();
+    const searchVal = busquedaDieta.value.trim().toLowerCase();
+    document.querySelectorAll('.dieta-card').forEach(card => {
+      const tipo = card.querySelector('.badge')?.textContent.toLowerCase() || '';
+      const nombre = card.querySelector('.fw-bold')?.textContent.toLowerCase() || '';
+      card.style.display = ((!tipoVal || tipo.includes(tipoVal)) && (!searchVal || nombre.includes(searchVal))) ? '' : 'none';
+    });
+  }
+
+  filtroTipo?.addEventListener('change', aplicarFiltroDieta);
+  busquedaDieta?.addEventListener('input', () => {
+    clearTimeout(busquedaDieta._timeout);
+    busquedaDieta._timeout = setTimeout(aplicarFiltroDieta, 250);
+  });
+
+  // Confirmar eliminación dieta
+  document.querySelectorAll('.confirm-delete-dieta').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.preventDefault();
+      const url = btn.dataset.url;
+      if (!confirm('¿Estás seguro de eliminar esta dieta?')) return;
+      const res = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (res.ok) btn.closest('.dieta-card').remove();
+      else alert('No se pudo eliminar');
+    });
+  });
+
+  // Abrir modal de edición de dieta
+  const modalEditarDieta = document.getElementById('modalEditarDieta');
+  
+modalEditarDieta.addEventListener('show.bs.modal', event => {
+    const button = event.relatedTarget;
+    const id = button.dataset.id;
+
+    document.getElementById('formEditarDieta').action = `/editar_dieta/${id}`;
+    document.getElementById('editar-nombre-dieta').value = button.dataset.nombre || '';
+    document.getElementById('editar-tipo-dieta').value = button.dataset.tipo || '';
+    document.getElementById('editar-descripcion-dieta').value = button.dataset.descripcion || '';
+  });
+</script>
+{% endblock %}

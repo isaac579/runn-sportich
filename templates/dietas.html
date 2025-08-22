@@ -27,15 +27,15 @@
       <!-- Filtros y botón agregar -->
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4 gap-3 mt-3">
         <div class="d-flex gap-2 flex-wrap">
-          <select id="filtro-tipo" class="form-select form-select-sm" aria-label="Filtrar por tipo de dieta">
+          <select id="filtro-tipo" class="form-select form-select-sm shadow-sm border-0 rounded-pill px-3" aria-label="Filtrar por tipo de dieta">
             <option value="">Todos los tipos</option>
             <option>Proteica</option>
             <option>Bajas calorías</option>
             <option>Vegetariana</option>
           </select>
-          <input id="busqueda-dieta" type="text" class="form-control form-control-sm" placeholder="Buscar dieta">
+          <input id="busqueda-dieta" type="text" class="form-control form-control-sm shadow-sm border-0 rounded-pill px-3" placeholder="Buscar dieta">
         </div>
-        <button type="button" class="btn btn-primary shadow" data-bs-toggle="modal" data-bs-target="#modalAgregarDieta">
+        <button type="button" class="btn btn-gradient shadow-sm d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalAgregarDieta">
           <i class="bi bi-plus-lg me-1"></i> Nueva dieta
         </button>
       </div>
@@ -46,11 +46,11 @@
           {% for dieta in dietas %}
             {% if dieta.id %}
             <div class="col-md-6 col-lg-4 dieta-card">
-              <div class="card shadow-sm border-0 h-100">
+              <div class="card shadow-sm border-0 h-100 rounded-3">
                 <div class="card-body d-flex flex-column">
                   <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h6 class="fw-bold mb-0">{{ dieta.nombre or 'Sin nombre' }}</h6>
-                    <span class="badge 
+                    <h6 class="fw-bold mb-0 text-primary">{{ dieta.nombre or 'Sin nombre' }}</h6>
+                    <span class="badge rounded-pill px-3 py-2 shadow-sm
                       {% if dieta.tipo == 'Proteica' %}bg-success
                       {% elif dieta.tipo == 'Bajas calorías' %}bg-warning text-dark
                       {% else %}bg-info text-dark{% endif %}">
@@ -59,7 +59,8 @@
                   </div>
                   <p class="mb-2 small text-muted">{{ dieta.descripcion or 'Sin descripción' }}</p>
                   <div class="mt-auto d-flex gap-2">
-                    <button class="btn btn-success btn-sm flex-grow-1" 
+                    <!-- Botón Editar (rectangular elegante) -->
+                    <button class="btn btn-outline-success btn-sm flex-grow-1 rounded-3 shadow-sm" 
                             data-bs-toggle="modal" data-bs-target="#modalEditarDieta"
                             data-id="{{ dieta.id }}"
                             data-nombre="{{ dieta.nombre }}"
@@ -67,7 +68,8 @@
                             data-descripcion="{{ dieta.descripcion }}">
                       <i class="bi bi-pencil-square me-1"></i> Editar
                     </button>
-                    <button class="btn btn-outline-danger btn-sm flex-grow-1 confirm-delete-dieta" 
+                    <!-- Botón Eliminar (rectangular elegante) -->
+                    <button class="btn btn-outline-danger btn-sm flex-grow-1 rounded-3 shadow-sm confirm-delete-dieta" 
                             data-url="{{ url_for('eliminar_dieta', id=dieta.id) }}">
                       <i class="bi bi-trash me-1"></i> Eliminar
                     </button>
@@ -90,34 +92,33 @@
 <!-- Modal agregar dieta -->
 <div class="modal fade" id="modalAgregarDieta" tabindex="-1" aria-labelledby="modalAgregarDietaLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-3 shadow">
+    <div class="modal-content rounded-4 shadow-lg border-0">
       <form method="POST" action="{{ url_for('agregar_dieta') }}">
-        <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title" id="modalAgregarDietaLabel"><i class="bi bi-journal-plus me-1"></i> Nueva dieta</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-header border-0 bg-gradient text-white rounded-top-4 p-4">
+          <h5 class="modal-title fw-bold" id="modalAgregarDietaLabel"><i class="bi bi-journal-plus me-2"></i> Nueva dieta</h5>
+          <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="nombre-dieta" class="form-label">Nombre de la dieta</label>
-            <input type="text" class="form-control" name="nombre" id="nombre-dieta" required>
+        <div class="modal-body p-4">
+          <div class="form-floating mb-3">
+            <input type="text" class="form-control rounded-3 shadow-sm" name="nombre" id="nombre-dieta" placeholder="Ej: Desayuno proteico" required>
+            <label for="nombre-dieta"><i class="bi bi-egg-fried me-1"></i> Comida</label>
           </div>
-
-          <div class="mb-3">
-            <label for="tipo-dieta" class="form-label">Tipo de dieta</label>
-            <select class="form-select" name="tipo" id="tipo-dieta" required>
+          <div class="form-floating mb-3">
+            <select class="form-select rounded-3 shadow-sm" name="tipo" id="tipo-dieta" required>
               <option>Proteica</option>
               <option>Bajas calorías</option>
               <option>Vegetariana</option>
             </select>
+            <label for="tipo-dieta"><i class="bi bi-list-check me-1"></i> Tipo de dieta</label>
           </div>
-          <div class="mb-3">
-            <label for="descripcion-dieta" class="form-label">Descripción</label>
-            <textarea class="form-control" name="descripcion" id="descripcion-dieta" rows="3" required></textarea>
+          <div class="form-floating">
+            <textarea class="form-control rounded-3 shadow-sm" name="descripcion" id="descripcion-dieta" style="height: 100px" placeholder="Detalles de la dieta" required></textarea>
+            <label for="descripcion-dieta"><i class="bi bi-text-left me-1"></i> Descripción</label>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Agregar</button>
+        <div class="modal-footer border-0 px-4 pb-4">
+          <button type="button" class="btn btn-light rounded-3 px-4 shadow-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-gradient rounded-3 px-4 shadow-sm"><i class="bi bi-save me-2"></i> Agregar</button>
         </div>
       </form>
     </div>
@@ -127,39 +128,38 @@
 <!-- Modal editar dieta -->
 <div class="modal fade" id="modalEditarDieta" tabindex="-1" aria-labelledby="modalEditarDietaLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-3 shadow">
+    <div class="modal-content rounded-4 shadow-lg border-0">
       <form id="formEditarDieta" method="POST">
-        <div class="modal-header bg-success text-white">
-          <h5 class="modal-title" id="modalEditarDietaLabel"><i class="bi bi-pencil-square me-1"></i> Editar dieta</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-header border-0 bg-success text-white rounded-top-4 p-4">
+          <h5 class="modal-title fw-bold" id="modalEditarDietaLabel"><i class="bi bi-pencil-square me-2"></i> Editar dieta</h5>
+          <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="editar-nombre-dieta" class="form-label">Nombre de la dieta</label>
-            <input type="text" class="form-control" name="nombre" id="editar-nombre-dieta" required>
+        <div class="modal-body p-4">
+          <div class="form-floating mb-3">
+            <input type="text" class="form-control rounded-3 shadow-sm" name="nombre" id="editar-nombre-dieta" placeholder="Ej: Cena ligera" required>
+            <label for="editar-nombre-dieta"><i class="bi bi-egg-fried me-1"></i> Comida</label>
           </div>
-          <div class="mb-3">
-            <label for="editar-tipo-dieta" class="form-label">Tipo de dieta</label>
-            <select class="form-select" name="tipo" id="editar-tipo-dieta" required>
+          <div class="form-floating mb-3">
+            <select class="form-select rounded-3 shadow-sm" name="tipo" id="editar-tipo-dieta" required>
               <option>Proteica</option>
               <option>Bajas calorías</option>
               <option>Vegetariana</option>
             </select>
+            <label for="editar-tipo-dieta"><i class="bi bi-list-check me-1"></i> Tipo de dieta</label>
           </div>
-          <div class="mb-3">
-            <label for="editar-descripcion-dieta" class="form-label">Descripción</label>
-            <textarea class="form-control" name="descripcion" id="editar-descripcion-dieta" rows="3" required></textarea>
+          <div class="form-floating">
+            <textarea class="form-control rounded-3 shadow-sm" name="descripcion" id="editar-descripcion-dieta" style="height: 100px" placeholder="Detalles de la dieta" required></textarea>
+            <label for="editar-descripcion-dieta"><i class="bi bi-text-left me-1"></i> Descripción</label>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Guardar cambios</button>
+        <div class="modal-footer border-0 px-4 pb-4">
+          <button type="button" class="btn btn-light rounded-3 px-4 shadow-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success rounded-3 px-4 shadow-sm"><i class="bi bi-save me-2"></i> Guardar cambios</button>
         </div>
       </form>
     </div>
   </div>
 </div>
-
 {% endblock %}
 
 {% block scripts %}
@@ -198,11 +198,9 @@
 
   // Abrir modal de edición de dieta
   const modalEditarDieta = document.getElementById('modalEditarDieta');
-  
-modalEditarDieta.addEventListener('show.bs.modal', event => {
+  modalEditarDieta.addEventListener('show.bs.modal', event => {
     const button = event.relatedTarget;
     const id = button.dataset.id;
-
     document.getElementById('formEditarDieta').action = `/editar_dieta/${id}`;
     document.getElementById('editar-nombre-dieta').value = button.dataset.nombre || '';
     document.getElementById('editar-tipo-dieta').value = button.dataset.tipo || '';

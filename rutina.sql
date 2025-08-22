@@ -1,0 +1,59 @@
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE usuario (
+	id INTEGER NOT NULL, 
+	username VARCHAR(50) NOT NULL, 
+	password VARCHAR(50) NOT NULL, 
+	PRIMARY KEY (id), 
+	UNIQUE (username)
+);
+INSERT INTO usuario VALUES(2,'isaac.calva','pbkdf2:sha256:260000$zNboqtgvOOuOp4ru$941be8eae37eca9160f1c54227206f5655fbbb713420b34276a6e35f13883e9f');
+INSERT INTO usuario VALUES(3,'isaac.hernandez','pbkdf2:sha256:260000$9RsXpSnLrE64u6i6$4ccad6b883de4d653f771e7e651cef695f12aa68de73d3190e0712488de1ef44');
+CREATE TABLE rutina (
+	id INTEGER NOT NULL, 
+	dia VARCHAR(50) NOT NULL, 
+	ejercicio VARCHAR(100) NOT NULL, 
+	series INTEGER NOT NULL, 
+	repeticiones INTEGER NOT NULL, 
+	grupo_muscular VARCHAR(50) NOT NULL, 
+	dificultad VARCHAR(50) NOT NULL, 
+	usuario_id INTEGER NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(usuario_id) REFERENCES usuario (id)
+);
+INSERT INTO rutina VALUES(4,'Lunes','PRESS MILITAR',4,12,'TREND SUPERIOR','Intermedio',2);
+INSERT INTO rutina VALUES(10,'Martes','JALON AL PECHO',4,12,'DORSALES','Intermedio',2);
+INSERT INTO rutina VALUES(11,'Martes','PULL OVER POLEA ALTA',5,14,'DORSAL Y ESPALDA','Avanzado',2);
+INSERT INTO rutina VALUES(12,'Martes','JALON EN REMO / DOMINADAS',4,12,'DORSAL Y ESPALDA MEDIA','Avanzado',2);
+INSERT INTO rutina VALUES(13,'Martes','CURL BICEPS FRONTAL',4,12,'BICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(14,'Martes','CURL BICEPS SERIES 21',3,21,'BICEPS','Avanzado',2);
+INSERT INTO rutina VALUES(15,'Martes','CURL MARTILLO',4,12,'TRICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(16,'Martes','ANTEBRAZO',3,12,'ANTEBRAZO','Intermedio',2);
+INSERT INTO rutina VALUES(17,'Martes','CURL ANTEBRAZO',4,12,'ANTEBRAZO','Intermedio',2);
+INSERT INTO rutina VALUES(18,'Miércoles','EXTENSION DE CUADRICEPS',3,15,'CUADRICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(19,'Miércoles','HACK SQUAD',4,12,'CUADRICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(20,'Miércoles','PRENSA INCLINADA PIES BAJOS Y JUNTOS',4,12,'CUADRICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(21,'Miércoles','ZANCADAS CAMINANDO CON MANCUERNAS X PIERNA',3,12,'CUADRICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(22,'Miércoles','ADUCTOR EN MAQUINA',4,15,'ADUCTOR','Intermedio',2);
+INSERT INTO rutina VALUES(23,'Miércoles','ELEVACION DE TALON DE PIE',4,12,'PANTORRILLA','Intermedio',2);
+INSERT INTO rutina VALUES(24,'Miércoles','ELEVACION DE TALON SENTADO',4,15,'SOLEO','Intermedio',2);
+INSERT INTO rutina VALUES(28,'Sábado','SENTADILLA FRONTAL CON MANCUERNA',4,10,'CUADRICEPS','Intermedio',2);
+INSERT INTO rutina VALUES(30,'Viernes','TREND SUPERIOR COMPLETO',3,12,'TREND SUPERIOR','Avanzado',2);
+CREATE TABLE descanso (
+	id INTEGER NOT NULL, 
+	dia VARCHAR(20) NOT NULL, 
+	usuario_id INTEGER NOT NULL, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uix_usuario_dia_descanso UNIQUE (usuario_id, dia), 
+	FOREIGN KEY(usuario_id) REFERENCES usuario (id)
+);
+CREATE TABLE dieta (
+	id INTEGER NOT NULL, 
+	nombre VARCHAR(100) NOT NULL, 
+	descripcion TEXT, 
+	calorias INTEGER, 
+	usuario_id INTEGER NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(usuario_id) REFERENCES usuario (id)
+);
+COMMIT;

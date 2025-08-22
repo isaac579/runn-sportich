@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Mis Rutinas{% endblock %}
+
+{% block content %}
+<!-- Filtros y botón -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4 gap-3">
+  <div class="d-flex gap-2 flex-wrap">
+    <select id="filtro-dificultad" class="form-select form-select-sm" aria-label="Filtrar por dificultad">
+      <option value="">Todas dificultades</option>
+      <option>Principiante</option>
+      <option>Intermedio</option>
+      <option>Avanzado</option>
+    </select>
+    <input id="busqueda" type="text" class="form-control form-control-sm" placeholder="Buscar ejercicio">
+  </div>
+  <button type="button" class="btn btn-primary shadow" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+    <i class="bi bi-plus-lg me-1"></i> Nueva rutina
+  </button>
+</div>
+
+<!-- Tabs de días -->
+<ul class="nav nav-tabs" id="rutinasTabs">
+  {% for dia in ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'] %}
+  <li class="nav-item">
+    <button class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#{{ dia|lower }}">
+      {{ dia }}
+    </button>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="tab-content mt-3">
+  {% for dia in ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'] %}
+  <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ dia|lower }}">
+    {% set rutinas_dia = rutinas|selectattr("dia", "equalto", dia)|list %}
+    {% if rutinas_dia %}
+      <div class="row g-3">
+        {% for rutina in rutinas_dia %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="fw-bold mb-0">{{ rutina.ejercicio }}</h6>
+                <span class="badge 
+                  {% if rutina.dificultad == 'Principiante' %}bg-success
+                  {% elif rutina.dificultad == 'Intermedio' %}bg-warning text-dark
+                  {% else %}bg-danger{% endif %}">
+                  {{ rutina.dificultad }}
+                </span>
+              </div>
+              <p class="mb-2 small text-muted">{{ rutina.grupo_muscular }}</p>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-light text-dark">Series: {{ rutina.series }}</span>
+                <span class="badge bg-light text-dark">Reps: {{ rutina.repeticiones }}</span>
+              </div>
+              <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-success btn-sm flex-grow-1" 
+                        data-bs-toggle="modal" data-bs-target="#modalEditar"
+                        data-id="{{ rutina.id }}"
+                        data-dia="{{ rutina.dia }}"
+                        data-ejercicio="{{ rutina.ejercicio }}"
+                        data-series="{{ rutina.series }}"
+                        data-repeticiones="{{ rutina.repeticiones }}"
+                        data-grupo="{{ rutina.grupo_muscular }}"
+                        data-dificultad="{{ rutina.dificultad }}">
+                  <i class="bi bi-pencil-square me-1"></i> Editar
+                </button>
+                <button class="btn btn-outline-danger btn-sm flex-grow-1 confirm-delete" 
+                        data-url="{{ url_for('eliminar', id=rutina.id) }}">
+                  <i class="bi bi-trash me-1"></i> Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">No hay rutinas para {{ dia }}.</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Modal agregar rutina -->
+<div class="modal fade" id="modalAgregar" tabindex="-1" aria-labelledby="modalAgregarLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+      <form method="POST" action="{{ url_for('agregar') }}">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="modalAgregarLabel"><i class="bi bi-journal-plus me-1"></i> Nueva rutina</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="dia" class="form-label">Día</label>
+              <select name="dia" id="dia" class="form-select" required>
+                <option value="">Seleccionar día</option>
+                {% for d in ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'] %}
+                <option>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="ejercicio" class="form-label">Ejercicio</label>
+              <input type="text" class="form-control" name="ejercicio" id="ejercicio" required>
+            </div>
+            <div class="col-md-3">
+              <label for="series" class="form-label">Series</label>
+              <input type="number" class="form-control" name="series" id="series" required>
+            </div>
+            <div class="col-md-3">
+              <label for="repeticiones" class="form-label">Repeticiones</label>
+              <input type="number" class="form-control" name="repeticiones" id="repeticiones" required>
+            </div>
+            <div class="col-md-6">
+              <label for="grupo_muscular" class="form-label">Grupo Muscular</label>
+              <input type="text" class="form-control" name="grupo_muscular" id="grupo_muscular" required>
+            </div>
+            <div class="col-md-6">
+              <label for="dificultad" class="form-label">Dificultad</label>
+              <select class="form-select" name="dificultad" id="dificultad">
+                <option>Principiante</option>
+                <option>Intermedio</option>
+                <option>Avanzado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal editar rutina -->
+<div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="modalEditarLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+      <form id="formEditar" method="POST">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="modalEditarLabel"><i class="bi bi-pencil-square me-1"></i> Editar rutina</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="editar-dia" class="form-label">Día</label>
+              <select name="dia" id="editar-dia" class="form-select" required>
+                {% for d in ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'] %}
+                <option>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="editar-ejercicio" class="form-label">Ejercicio</label>
+              <input type="text" class="form-control" name="ejercicio" id="editar-ejercicio" required>
+            </div>
+            <div class="col-md-3">
+              <label for="editar-series" class="form-label">Series</label>
+              <input type="number" class="form-control" name="series" id="editar-series" required>
+            </div>
+            <div class="col-md-3">
+              <label for="editar-repeticiones" class="form-label">Repeticiones</label>
+              <input type="number" class="form-control" name="repeticiones" id="editar-repeticiones" required>
+            </div>
+            <div class="col-md-6">
+              <label for="editar-grupo" class="form-label">Grupo Muscular</label>
+              <input type="text" class="form-control" name="grupo_muscular" id="editar-grupo" required>
+            </div>
+            <div class="col-md-6">
+              <label for="editar-dificultad" class="form-label">Dificultad</label>
+              <select class="form-select" name="dificultad" id="editar-dificultad">
+                <option>Principiante</option>
+                <option>Intermedio</option>
+                <option>Avanzado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Filtro y búsqueda
+  const filtroDificultad = document.getElementById('filtro-dificultad');
+  const busqueda = document.getElementById('busqueda');
+
+  function aplicarFiltro() {
+    const difVal = filtroDificultad.value.toLowerCase();
+    const searchVal = busqueda.value.trim().toLowerCase();
+    document.querySelectorAll('.tab-pane .card').forEach(card => {
+      const dificultad = card.querySelector('.badge').textContent.toLowerCase();
+      const ejercicio = card.querySelector('.fw-bold').textContent.toLowerCase();
+      card.style.display = ( (!difVal || dificultad.includes(difVal)) && (!searchVal || ejercicio.includes(searchVal)) ) ? '' : 'none';
+    });
+  }
+
+  filtroDificultad?.addEventListener('change', aplicarFiltro);
+  busqueda?.addEventListener('input', () => {
+    clearTimeout(busqueda._timeout);
+    busqueda._timeout = setTimeout(aplicarFiltro, 250);
+  });
+
+  // Confirmar eliminación
+  document.querySelectorAll('.confirm-delete').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.preventDefault();
+      const url = btn.dataset.url;
+      if (!confirm('¿Estás seguro de eliminar esta rutina?')) return;
+      const res = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (res.ok) btn.closest('.col-md-6, .col-lg-4').remove();
+      else alert('No se pudo eliminar');
+    });
+  });
+
+  // Abrir modal de edición con datos
+  const modalEditar = document.getElementById('modalEditar');
+  modalEditar.addEventListener('show.bs.modal', event => {
+    const button = event.relatedTarget;
+    const id = button.dataset.id;
+    document.getElementById('formEditar').action = `/editar/${id}`;
+    document.getElementById('editar-dia').value = button.dataset.dia;
+    document.getElementById('editar-ejercicio').value = button.dataset.ejercicio;
+    document.getElementById('editar-series').value = button.dataset.series;
+    document.getElementById('editar-repeticiones').value = button.dataset.repeticiones;
+    document.getElementById('editar-grupo').value = button.dataset.grupo;
+    document.getElementById('editar-dificultad').value = button.dataset.dificultad;
+  });
+</script>
+{% endblock %}
